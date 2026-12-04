@@ -3,43 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>優雷卡天氣預測</title>
+  <title>天氣預報</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="css/eureka.css">
-  <script src="js/ga.js"></script>
+  <script>
+    // 舊的優雷卡天氣頁已併入天氣預報，轉到對應的優雷卡區域
+    (function () {
+      var zone = 'anemos';
+      try {
+        var saved = localStorage.getItem('eureka-zone');
+        if (['anemos', 'pagos', 'pyros', 'hydatos'].indexOf(saved) >= 0) zone = saved;
+      } catch (e) {}
+      location.replace('weather.html#eureka-' + zone);
+    })();
+  </script>
+  <meta http-equiv="refresh" content="0; url=weather.html#eureka-anemos">
 </head>
 <body>
-
-<div class="container">
-  <a href="index.html" class="back-link">← 返回導航頁</a>
-  <h1>禁地優雷卡 天氣預報</h1>
-  <p class="subtitle">Eureka Weather Forecast</p>
-
-  <div class="controls">
-    <select id="zoneSelect">
-      <option value="anemos">常風之地</option>
-      <option value="pagos">恆冰之地</option>
-      <option value="pyros">湧火之地</option>
-      <option value="hydatos">豐水之地</option>
-    </select>
-  </div>
-
-  <div id="forecast" class="forecast-container"></div>
-
-  <div class="credit-footer">
-      <button type="button" class="credit-trigger" id="credit-trigger">Reference</button>
-  </div>
-</div>
-
-<div class="credit-modal-overlay" id="credit-modal-overlay">
-    <div class="credit-modal">
-        <button type="button" class="credit-modal-close" id="credit-modal-close">✕</button>
-        <p>參考自 <a href="https://ffxiv-eureka.com" target="_blank" rel="noopener">ffxiv-eureka.com</a></p>
-    </div>
-</div>
-
-<script src="js/eureka.js?v=3"></script>
-<script src="js/credit-modal.js"></script>
-
+  <p>此頁已移至 <a href="weather.html#eureka-anemos">天氣預報</a>。</p>
 </body>
 </html>
