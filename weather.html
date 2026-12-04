@@ -20,34 +20,6 @@
     <select id="zone" aria-label="區域"></select>
   </div>
 
-  <details class="filter-panel" id="filterPanel">
-    <summary>篩選條件<span id="filterBadge"></span></summary>
-    <div class="filter-body">
-      <div class="filter-field">
-        <div class="filter-label">天氣</div>
-        <div class="chips" id="targetChips"></div>
-      </div>
-      <div class="filter-field">
-        <div class="filter-label">前一個天氣</div>
-        <div class="chips" id="prevChips"></div>
-      </div>
-      <div class="filter-field">
-        <div class="filter-label">ET 時段</div>
-        <div class="et-range">
-          <select id="etFrom" aria-label="ET 開始"></select>
-          <span>～</span>
-          <select id="etTo" aria-label="ET 結束"></select>
-        </div>
-      </div>
-      <p class="filter-hint">未選擇的條件視為不限；可複選。</p>
-      <div class="filter-actions">
-        <button type="button" class="text-button" id="clearFilters">清除條件</button>
-        <button type="button" class="text-button" id="copyLink">複製連結</button>
-      </div>
-    </div>
-  </details>
-
-  <p class="result-summary" id="summary" hidden></p>
   <div id="forecast" class="forecast-container"></div>
   <button type="button" class="show-more" id="showMore">顯示更多</button>
 
@@ -64,8 +36,8 @@
     </div>
 </div>
 
-<script src="js/weather-data.js?v=1"></script>
-<script src="js/weather.js?v=1"></script>
+<script src="js/weather-data.js?v=3"></script>
+<script src="js/weather.js?v=2"></script>
 <script src="js/credit-modal.js"></script>
 
 </body>

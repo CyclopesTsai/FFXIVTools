@@ -15,6 +15,7 @@ const FILES = { weather: 'src/Weather.ts', langs: 'data/out/langs.txt' };
 const OUTPUT_FILE = path.join(__dirname, '..', 'js', 'weather-data.js');
 
 // 下拉選單第一層的分組（依英文區域名稱）。順序即顯示順序。
+// 三大主城地區依地名分組，其餘依資料片版本；優雷卡、博茲雅等特殊場景以玩法名稱各自一組。
 const GROUPS = [
     ['拉諾西亞', ['Limsa Lominsa', 'Middle La Noscea', 'Lower La Noscea', 'Eastern La Noscea',
         'Western La Noscea', 'Upper La Noscea', 'Outer La Noscea', 'Mist']],
@@ -22,24 +23,32 @@ const GROUPS = [
         'The Lavender Beds']],
     ['薩納蘭', ['Ul\'dah', 'Western Thanalan', 'Central Thanalan', 'Eastern Thanalan',
         'Southern Thanalan', 'Northern Thanalan', 'The Goblet']],
-    ['庫爾札斯・摩杜納', ['Ishgard', 'Coerthas Central Highlands', 'Coerthas Western Highlands',
-        'Empyreum', 'Mor Dhona']],
-    ['雲海・德拉瓦尼亞', ['The Sea of Clouds', 'Azys Lla', 'Idyllshire', 'The Dravanian Forelands',
-        'The Dravanian Hinterlands', 'The Churning Mists']],
-    ['基拉巴尼亞', ['Rhalgr\'s Reach', 'The Fringes', 'The Peaks', 'The Lochs']],
-    ['黃金港・東方', ['Kugane', 'Shirogane', 'The Ruby Sea', 'Yanxia', 'The Azim Steppe']],
-    ['第一世界', ['The Crystarium', 'Eulmore', 'Lakeland', 'Kholusia', 'Amh Araeng', 'Il Mheg',
+    ['2.0 新生艾奧傑亞', ['Coerthas Central Highlands', 'Mor Dhona']],
+    ['3.0 蒼天的伊修加爾德', ['Ishgard', 'Empyreum', 'Coerthas Western Highlands', 'The Sea of Clouds',
+        'Azys Lla', 'Idyllshire', 'The Dravanian Forelands', 'The Dravanian Hinterlands',
+        'The Churning Mists']],
+    ['4.0 紅蓮的解放者', ['Rhalgr\'s Reach', 'The Fringes', 'The Peaks', 'The Lochs', 'Kugane',
+        'Shirogane', 'The Ruby Sea', 'Yanxia', 'The Azim Steppe']],
+    ['5.0 漆黑的反叛者', ['The Crystarium', 'Eulmore', 'Lakeland', 'Kholusia', 'Amh Araeng', 'Il Mheg',
         'The Rak\'tika Greatwood', 'The Tempest']],
-    ['北洋・伊爾薩巴德', ['Old Sharlayan', 'Labyrinthos', 'Radz-at-Han', 'Thavnair', 'Garlemald']],
-    ['月球・天外天垓・厄爾庇斯', ['Mare Lamentorum', 'Ultima Thule', 'Elpis']],
-    ['新大陸（圖萊尤拉）', ['Tuliyollal', 'Urqopacha', 'Kozama\'uka', 'Yak T\'el']],
-    ['新大陸（夏勞尼）', ['Solution Nine', 'Shaaloani', 'Heritage Found', 'Living Memory']],
-    ['優雷卡', ['Eureka Anemos', 'Eureka Pagos', 'Eureka Pyros', 'Eureka Hydatos']],
-    ['博茲雅', ['Bozjan Southern Front', 'Zadnor']],
+    ['6.0 曉月的終焉', ['Old Sharlayan', 'Radz-at-Han', 'Labyrinthos', 'Thavnair', 'Garlemald',
+        'Mare Lamentorum', 'Ultima Thule', 'Elpis']],
+    ['7.0 黃金的遺產', ['Tuliyollal', 'Solution Nine', 'Urqopacha', 'Kozama\'uka', 'Yak T\'el',
+        'Shaaloani', 'Heritage Found', 'Living Memory']],
+    ['禁地優雷卡', ['Eureka Anemos', 'Eureka Pagos', 'Eureka Pyros', 'Eureka Hydatos']],
+    ['天佑女王', ['Bozjan Southern Front', 'Zadnor']],
     ['新月島', ['South Horn']],
-    ['無名島', ['Unnamed Island']],
+    ['無人島開拓', ['Unnamed Island']],
     ['宇宙探索', ['Sinus Ardorum', 'Phaenna', 'Oizys', 'Auxesia']],
 ];
+
+// 第二層選單顯示用的簡短名稱（分組名稱已表明所在地時省略重複的前綴）
+const DISPLAY_NAMES = {
+    'Eureka Anemos': '常風之地',
+    'Eureka Pagos': '恆冰之地',
+    'Eureka Pyros': '湧火之地',
+    'Eureka Hydatos': '豐水之地',
+};
 
 // 不收錄的區域（來源也沒有列在選單裡）
 const EXCLUDED = new Set(['The Diadem']);
@@ -183,7 +192,7 @@ async function main() {
                 return weatherIndex.get(v);
             });
             zoneIndex.set(name, zones.length);
-            zones.push([slugify(name), name, zTName(langs.places, name, warnings), rates]);
+            zones.push([slugify(name), name, DISPLAY_NAMES[name] || zTName(langs.places, name, warnings), rates]);
         }
     }
     const slugs = new Set();
