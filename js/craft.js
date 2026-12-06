@@ -423,9 +423,24 @@ window.CraftApp = (function () {
         ui = { node, inputs, targetInput, targetHint, recog, manual, computeBtn, statusLine, result, recalcBanner };
     }
 
+    // 上方任何設定有異動：清掉計算結果（計算中就直接停掉），避免看到跟輸入對不上的結果
     function changed() {
         save();
+        clearResult();
         refresh();
+    }
+
+    function clearResult() {
+        if (run.status === 'running') {
+            if (run.worker) run.worker.terminate();
+            run.worker = null;
+            clearInterval(run.timer);
+            run.pending = null;
+        }
+        run.status = 'idle';
+        run.result = null;
+        run.error = '';
+        run.detail = '';
     }
 
     // 依目前輸入更新欄位狀態、辨識結果、按鈕
@@ -515,7 +530,7 @@ window.CraftApp = (function () {
                 type: 'text', class: 'input craft-input', inputMode: 'numeric', autocomplete: 'off', value: s[key], 'aria-label': label,
                 disabled: s.manualMode !== 'measure',
             });
-            input.addEventListener('input', () => { s[key] = input.value; save(); renderControls(); renderResult(); });
+            input.addEventListener('input', () => { s[key] = input.value; save(); clearResult(); renderControls(); renderResult(); });
             return field(label, input);
         };
 
@@ -561,13 +576,6 @@ window.CraftApp = (function () {
         return C.buildMacros(r.output.steps, s.exportOpts);
     }
 
-    function isStale() {
-        const r = run.result;
-        if (!r) return false;
-        const job = solveInput();
-        return !job || JSON.stringify(job.input) !== JSON.stringify(r.input);
-    }
-
     function defaultTitle(ctx) { return `生產：難度${ctx.difficulty}／品質${ctx.target}`; }
 
     // 匯入時寫進備註的說明文字（只給人看；重新計算用的是 entry.craft）
@@ -607,11 +615,7 @@ window.CraftApp = (function () {
         if (!ui) return;
         const box = ui.result;
         // 正在輸入標題時不重建
-        if (box.contains(document.activeElement) && document.activeElement.classList.contains('craft-title-input')) {
-            const staleNote = box.querySelector('.craft-stale');
-            if (staleNote) staleNote.hidden = !isStale();
-            return;
-        }
+        if (box.contains(document.activeElement) && document.activeElement.classList.contains('craft-title-input')) return;
         box.replaceChildren();
         if (run.status === 'error') {
             box.append(h('div', { class: 'notice' }, run.error,
@@ -634,8 +638,7 @@ window.CraftApp = (function () {
                 h('span', { class: qualityOk ? 'ok' : 'bad' }, `品質 ${quality} / ${c.maxQuality} ${qualityOk ? '✓' : ''}`),
                 h('span', null, `耐久剩 ${last.durability}`)),
             !qualityOk ? h('p', { class: 'craft-summary-warn' }, `無法達到目標品質 ${c.target}，以下為可完成製作的最高品質手法。`) : null,
-            c.manual ? h('p', { class: 'craft-summary-warn' }, '使用手動係數，結果可能有誤差。') : null,
-            h('p', { class: 'craft-stale craft-summary-warn', hidden: !isStale() }, '輸入已變更，結果是上一次的計算，請重新計算。'));
+            c.manual ? h('p', { class: 'craft-summary-warn' }, '使用手動係數，結果可能有誤差。') : null);
 
         const o2 = s.exportOpts;
         const setOpt = (k, v) => { o2[k] = v; save(); renderResult(); };
