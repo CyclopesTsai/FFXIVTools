@@ -20,7 +20,7 @@
     const RIGHT = ['D1', 'D2', 'D3', 'H3'];
     const NODE_R = 24, RING_R = 29;
 
-    let marks = ['H1', 'ST', 'D2'];
+    let marks = [];
     let wave = 1;
 
     // 第一波接完球後，往漩渦外側退開的位置
@@ -139,6 +139,14 @@
         btn.addEventListener('click', () => { wave = Number(btn.dataset.wave); draw(); });
     });
     root.querySelector('[data-clear]').addEventListener('click', () => { marks = []; draw(); });
+
+    // 用上一頁／下一頁回來時，瀏覽器可能還原離開前的畫面，所以要重設
+    window.addEventListener('pageshow', e => {
+        if (!e.persisted) return;
+        marks = [];
+        wave = 1;
+        draw();
+    });
 
     draw();
 })();
